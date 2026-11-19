@@ -8,7 +8,9 @@ class GroupCreate(BaseModel):
     @field_validator("members")
     @classmethod
     def validate_members(cls, members):
-        if any(not member.strip() for member in members):
+        members = [member.strip() for member in members]
+
+        if any(not member for member in members):
             raise ValueError("Member names cannot be empty")
 
         if len(members) != len(set(members)):

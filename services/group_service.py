@@ -1,48 +1,73 @@
 from fastapi import HTTPException
+from sqlalchemy.orm import Session, selectinload
+from sqlalchemy import select
 
-groups = {}
-next_id = 1
+from models.group import Group, GroupMember
 
-def create_group(data):
-    global next_id
 
-    group = {
-        "id": next_id,
-        "name": data.name,
-        "members": data.members
+def group_to_dict(group):
+    return {
+        "id": group.id,
+        "name": group.name,
+        "members": [member.name for member in group.members]
     }
 
-    groups[next_id] = group
-    next_id += 1
 
-    return group
+def create_group(data, db: Session):
+    group = Group(name=data.name)
 
-def get_groups():
-    return list(groups.values())
+    group.members = [
+        GroupMember(name=name)
+        for name in data.members
+    ]
 
-def get_group(group_id):
-    if group_id not in groups:
+    db.add(group)
+    db.commit()
+    db.refresh(group)
+
+    return group_to_dict(group)
+
+
+def get_groups(db: Session):
+    statement = select(Group).options(
+        selectinload(Group.members)
+    )
+
+    groups = db.scalars(statement).all()
+
+    return [group_to_dict(group) for group in groups]
+
+
+def get_group(group_id: int, db: Session):
+    statement = (
+        select(Group)
+        .options(selectinload(Group.members))
+        .where(Group.id == group_id)
+    )
+
+    group = db.scalar(statement)
+
+    if group is None:
         raise HTTPException(
             status_code=404,
             detail="Group not found"
         )
 
-    return groups[group_id]
+    return group_to_dict(group)
 
-def delete_group(group_id):
-    get_group(group_id)
 
-    from services.expense_service import expenses
+def delete_group(group_id: int, db: Session):
+    group = db.get(Group, group_id)
 
-    expense_ids = [
-        expense_id
-        for expense_id, expense in expenses.items()
-        if expense["group_id"] == group_id
-    ]
+    if group is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Group not found"
+        )
 
-    for expense_id in expense_ids:
-        del expenses[expense_id]
+    db.delete(group)
+    db.commit()
 
-    del groups[group_id]
-
-    return {"message": "Group and related expenses deleted successfully"}
+    return {
+        "message": "Group and related expenses deleted successfully"
+    }

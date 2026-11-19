@@ -1,17 +1,23 @@
+from decimal import Decimal
+from sqlalchemy.orm import Session
+
 from services.group_service import get_group
 from services.expense_service import get_expenses
 
 
-def calculate_balances(group_id):
-    group = get_group(group_id)
+def calculate_balances(group_id: int, db: Session):
+    group = get_group(group_id, db)
     members = group["members"]
 
-    balances = {member: 0.0 for member in members}
+    balances = {
+        member: Decimal("0")
+        for member in members
+    }
 
-    expenses = get_expenses(group_id)
+    expenses = get_expenses(db, group_id)
 
     for expense in expenses:
-        amount = expense["amount"]
+        amount = Decimal(str(expense["amount"]))
         paid_by = expense["paid_by"]
 
         share = amount / len(members)
@@ -24,7 +30,7 @@ def calculate_balances(group_id):
     return {
         "group_id": group_id,
         "balances": {
-            member: round(balance, 2)
+            member: round(float(balance), 2)
             for member, balance in balances.items()
         }
     }
