@@ -5,8 +5,9 @@ from services.group_service import get_group
 from services.expense_service import get_expenses
 
 
-def calculate_balances(group_id: int, db: Session):
-    group = get_group(group_id, db)
+def calculate_balances(group_id: int, db: Session, owner_id: int):
+    group = get_group(group_id, db, owner_id)
+
     members = group["members"]
 
     balances = {
@@ -14,7 +15,7 @@ def calculate_balances(group_id: int, db: Session):
         for member in members
     }
 
-    expenses = get_expenses(db, group_id)
+    expenses = get_expenses(db, owner_id, group_id)
 
     for expense in expenses:
         amount = Decimal(str(expense["amount"]))

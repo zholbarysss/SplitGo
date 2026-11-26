@@ -14,6 +14,12 @@ class Group(Base):
         String(100), nullable=False
     )
 
+    owner_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id"),
+        nullable=True,
+        index=True
+    )
+
     members: Mapped[list["GroupMember"]] = relationship(
         back_populates="group",
         cascade="all, delete-orphan"

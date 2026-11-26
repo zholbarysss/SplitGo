@@ -3,7 +3,8 @@ from sqlalchemy.orm import Session
 from sqlalchemy import select
 
 from models.expense import Expense
-from services.group_service import get_group
+from models.group import Group
+from services.group_service import get_group, check_group_owner
 
 
 def expense_to_dict(expense):
@@ -16,8 +17,8 @@ def expense_to_dict(expense):
     }
 
 
-def create_expense(data, db: Session):
-    group = get_group(data.group_id, db)
+def create_expense(data, db: Session, owner_id: int):
+    group = get_group(data.group_id, db, owner_id)
 
     if data.paid_by not in group["members"]:
         raise HTTPException(
@@ -45,19 +46,26 @@ def create_expense(data, db: Session):
     return expense_to_dict(expense)
 
 
-def get_expenses(db: Session, group_id=None):
-    statement = select(Expense)
+def get_expenses(db: Session, owner_id: int, group_id=None):
+    statement = (
+        select(Expense)
+        .join(Group, Expense.group_id == Group.id)
+        .where(Group.owner_id == owner_id)
+    )
 
     if group_id is not None:
-        get_group(group_id, db)
-        statement = statement.where(Expense.group_id == group_id)
+        check_group_owner(group_id, db, owner_id)
+
+        statement = statement.where(
+            Expense.group_id == group_id
+        )
 
     expenses = db.scalars(statement).all()
 
     return [expense_to_dict(expense) for expense in expenses]
 
 
-def get_expense(expense_id: int, db: Session):
+def check_expense_owner(expense_id: int, db: Session, owner_id: int):
     expense = db.get(Expense, expense_id)
 
     if expense is None:
@@ -65,18 +73,24 @@ def get_expense(expense_id: int, db: Session):
             status_code=404,
             detail="Expense not found"
         )
+
+    check_group_owner(expense.group_id, db, owner_id)
+
+    return expense
+
+
+def get_expense(expense_id: int, db: Session, owner_id: int):
+    expense = check_expense_owner(
+        expense_id, db, owner_id
+    )
 
     return expense_to_dict(expense)
 
 
-def delete_expense(expense_id: int, db: Session):
-    expense = db.get(Expense, expense_id)
-
-    if expense is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Expense not found"
-        )
+def delete_expense(expense_id: int, db: Session, owner_id: int):
+    expense = check_expense_owner(
+        expense_id, db, owner_id
+    )
 
     db.delete(expense)
     db.commit()
@@ -84,19 +98,21 @@ def delete_expense(expense_id: int, db: Session):
     return {"message": "Expense deleted successfully"}
 
 
-def update_expense(expense_id: int, data, db: Session):
-    expense = db.get(Expense, expense_id)
-
-    if expense is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Expense not found"
-        )
+def update_expense(expense_id: int, data, db: Session, owner_id: int):
+    expense = check_expense_owner(
+        expense_id, db, owner_id
+    )
 
     updates = data.model_dump(exclude_unset=True)
 
+    if "group_id" in updates:
+        raise HTTPException(
+            status_code=400,
+            detail="Changing expense group is not allowed"
+        )
+
     if "paid_by" in updates:
-        group = get_group(expense.group_id, db)
+        group = get_group(expense.group_id, db, owner_id)
 
         if updates["paid_by"] not in group["members"]:
             raise HTTPException(
@@ -104,10 +120,17 @@ def update_expense(expense_id: int, data, db: Session):
                 detail="Payer must be a group member"
             )
 
-    if "amount" in updates and updates["amount"] <= 0:
+    if "amount" in updates:
+        if updates["amount"] is None or updates["amount"] <= 0:
+            raise HTTPException(
+                status_code=400,
+                detail="Amount must be greater than zero"
+            )
+
+    if "title" in updates and updates["title"] is None:
         raise HTTPException(
             status_code=400,
-            detail="Amount must be greater than zero"
+            detail="Title cannot be null"
         )
 
     for key, value in updates.items():
