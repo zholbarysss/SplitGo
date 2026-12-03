@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SplitGo — Split expenses easily</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+<header class="header">
+    <div class="logo">Split<span>Go</span></div>
+
+    <div id="user-menu" class="hidden">
+        <span id="username-display"></span>
+        <button id="logout-button" class="secondary">
+            Logout
+        </button>
+    </div>
+</header>
+
+<div id="notification" class="notification hidden" role="status"></div>
+
+<main>
+
+    <!-- Authentication -->
+
+    <section id="auth-section" class="auth-container">
+
+        <div class="auth-card">
+
+            <h1>Welcome to SplitGo</h1>
+            <p class="subtitle">Share expenses. Keep things simple.</p>
+
+            <div class="tabs">
+                <button id="login-tab" class="active">
+                    Login
+                </button>
+
+                <button id="register-tab">
+                    Register
+                </button>
+            </div>
+
+            <form id="login-form">
+
+                <label for="login-username">Username</label>
+                <input
+                    id="login-username"
+                    type="text"
+                    placeholder="Enter username"
+                    autocomplete="username"
+                    required
+                >
+
+                <label for="login-password">Password</label>
+                <input
+                    id="login-password"
+                    type="password"
+                    placeholder="Enter password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button type="submit">Login</button>
+
+            </form>
+
+            <form id="register-form" class="hidden">
+
+                <label for="register-username">Username</label>
+                <input
+                    id="register-username"
+                    type="text"
+                    minlength="3"
+                    maxlength="100"
+                    required
+                >
+
+                <label for="register-email">Email</label>
+                <input
+                    id="register-email"
+                    type="email"
+                    maxlength="255"
+                    required
+                >
+
+                <label for="register-password">Password</label>
+                <input
+                    id="register-password"
+                    type="password"
+                    minlength="8"
+                    maxlength="128"
+                    autocomplete="new-password"
+                    required
+                >
+
+                <button type="submit">Create account</button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <!-- Dashboard -->
+
+    <section id="dashboard" class="dashboard hidden">
+
+        <div class="welcome">
+            <h1>Your Dashboard</h1>
+            <p>Manage groups, expenses and balances.</p>
+        </div>
+
+        <div class="stats">
+
+            <div class="stat-card">
+                <p>Total Groups</p>
+                <h2 id="total-groups">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Total Expenses</p>
+                <h2 id="total-expenses">0</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Total Amount</p>
+                <h2 id="total-amount">0 ₸</h2>
+            </div>
+
+        </div>
+
+        <div class="dashboard-grid">
+
+            <!-- Groups -->
+
+            <section class="card">
+
+                <h2>Create Group</h2>
+
+                <form id="group-form">
+
+                    <label for="group-name">Group Name</label>
+                    <input
+                        id="group-name"
+                        placeholder="Summer Trip"
+                        required
+                    >
+
+                    <label for="group-members">Members</label>
+                    <input
+                        id="group-members"
+                        placeholder="Alex, John, Sarah"
+                        required
+                    >
+
+                    <small>Separate member names with commas.</small>
+
+                    <button type="submit">Create Group</button>
+
+                </form>
+
+            </section>
+
+            <section class="card">
+
+                <h2>Your Groups</h2>
+
+                <div id="groups-list"></div>
+
+            </section>
+
+        </div>
+
+        <!-- Selected Group -->
+
+        <section id="group-details" class="hidden">
+
+            <div class="card group-heading">
+
+                <div>
+                    <h2 id="selected-group-name"></h2>
+                    <p id="selected-group-members"></p>
+                </div>
+
+                <button id="close-group" class="secondary">
+                    Close
+                </button>
+
+            </div>
+
+            <div class="dashboard-grid">
+
+                <!-- Add Expense -->
+
+                <section class="card">
+
+                    <h2 id="expense-form-title">Add Expense</h2>
+
+                    <form id="expense-form">
+
+                        <label for="expense-title">Title</label>
+                        <input
+                            id="expense-title"
+                            placeholder="Dinner"
+                            required
+                        >
+
+                        <label for="expense-amount">Amount (KZT)</label>
+                        <input
+                            id="expense-amount"
+                            type="number"
+                            min="0.01"
+                            step="0.01"
+                            required
+                        >
+
+                        <label for="expense-payer">Paid By</label>
+                        <select id="expense-payer" required></select>
+
+                        <button id="expense-submit" type="submit">
+                            Add Expense
+                        </button>
+
+                        <button
+                            id="cancel-edit"
+                            type="button"
+                            class="secondary hidden"
+                        >
+                            Cancel Edit
+                        </button>
+
+                    </form>
+
+                </section>
+
+                <!-- Balances -->
+
+                <section class="card">
+
+                    <h2>Balances</h2>
+
+                    <div id="balances-list"></div>
+
+                </section>
+
+            </div>
+
+            <!-- Expenses -->
+
+            <section class="card">
+
+                <h2>Group Expenses</h2>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Amount</th>
+                                <th>Paid By</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="expenses-list"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </section>
+
+    </section>
+
+</main>
+
+<footer>
+    SplitGo — Expense Sharing Application
+</footer>
+
+</body>
+</html>
