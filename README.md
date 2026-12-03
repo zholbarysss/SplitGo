@@ -1,65 +1,83 @@
-# SplitGo — Expense Sharing REST API
+# SplitGo — Expense Sharing Web Application
 
-SplitGo is a backend application for managing shared expenses
-and calculating balances between group members.
+SplitGo is a full-stack web application for managing shared
+expenses and calculating balances between group members.
+
+## Live Application
+
+https://splitgo-826w.onrender.com/app/
+
+## API Documentation
+
+https://splitgo-826w.onrender.com/docs
 
 ## Technologies
-- Python
-- FastAPI
-- Pydantic
-- Git
+
+- Frontend: HTML, CSS, JavaScript
+- Backend: Python, FastAPI
+- Database: PostgreSQL (Neon)
+- ORM: SQLAlchemy
+- Database migrations: Alembic
+- Validation: Pydantic
+- Authentication: JWT
+- Password hashing: Argon2
+- Deployment: Render
+- Version control: Git and GitHub
 
 ## Features
-- Create and manage groups
-- Add and manage expenses
-- Update expenses
-- Delete groups and expenses
-- Calculate balances between members
-- Validate user input
-- Handle API errors
 
-## Installation
+- User registration and login
+- JWT authentication
+- Ownership-based authorization
+- Create and delete groups
+- Add, edit and delete expenses
+- Automatic balance calculation
+- Interactive dashboard
+- Input validation and error handling
+- Cloud database integration
 
-1. Clone the repository.
-2. Create a virtual environment:
+## Local Installation
 
-   python3 -m venv venv
+Create a virtual environment:
 
-3. Activate the environment:
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
 
-   source venv/bin/activate
+Install dependencies:
 
-4. Install dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-   pip install -r requirements.txt
+Create a `.env` file with the following variables:
 
-5. Run the server:
+```env
+DATABASE_URL=your_postgresql_connection_string
+SECRET_KEY=your_secret_key
+ACCESS_TOKEN_EXPIRE_MINUTES=30
+```
 
-   uvicorn main:app --reload
+Apply database migrations:
 
-6. Open Swagger UI:
+```bash
+alembic upgrade head
+```
 
-   http://127.0.0.1:8000/docs
+Run the application:
 
-## API Endpoints
+```bash
+uvicorn main:app --reload
+```
 
-### Groups
-- POST /groups/
-- GET /groups/
-- GET /groups/{group_id}
-- DELETE /groups/{group_id}
+## Deployment
 
-### Expenses
-- POST /expenses/
-- GET /expenses/
-- GET /expenses/{expense_id}
-- PATCH /expenses/{expense_id}
-- DELETE /expenses/{expense_id}
+The application is deployed on Render and uses
+Neon PostgreSQL as its cloud database.
 
-### Balances
-- GET /balances/{group_id}
+## Security
 
-## Data Storage
-
-The application uses in-memory Python dictionaries.
-Data resets when the server restarts.
+Passwords are hashed using Argon2.
+Protected API endpoints require JWT authentication.
+Users can only access and manage their own resources.
