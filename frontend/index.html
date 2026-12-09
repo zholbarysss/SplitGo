@@ -2,288 +2,978 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SplitGo — Split expenses easily</title>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>SplitGo — Smart Finance Management</title>
+
     <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+
     <script src="script.js" defer></script>
 </head>
+
 <body>
 
-<header class="header">
-    <div class="logo">Split<span>Go</span></div>
+<div id="notification"
+     class="notification hidden"
+     role="status">
+</div>
 
-    <div id="user-menu" class="hidden">
-        <span id="username-display"></span>
-        <button id="logout-button" class="secondary">
-            Logout
-        </button>
-    </div>
-</header>
+<!-- ==============================
+     AUTHENTICATION
+================================ -->
 
-<div id="notification" class="notification hidden" role="status"></div>
+<section id="auth-section" class="auth-container">
 
-<main>
+    <div class="auth-layout">
 
-    <!-- Authentication -->
+        <div class="auth-banner">
 
-    <section id="auth-section" class="auth-container">
-
-        <div class="auth-card">
-
-            <h1>Welcome to SplitGo</h1>
-            <p class="subtitle">Share expenses. Keep things simple.</p>
-
-            <div class="tabs">
-                <button id="login-tab" class="active">
-                    Login
-                </button>
-
-                <button id="register-tab">
-                    Register
-                </button>
+            <div class="brand">
+                <i data-lucide="wallet"></i>
+                <span>SplitGo</span>
             </div>
 
-            <form id="login-form">
+            <div class="auth-banner-content">
 
-                <label for="login-username">Username</label>
-                <input
-                    id="login-username"
-                    type="text"
-                    placeholder="Enter username"
-                    autocomplete="username"
-                    required
-                >
+                <span class="eyebrow">
+                    SMART FINANCE MANAGEMENT
+                </span>
 
-                <label for="login-password">Password</label>
-                <input
-                    id="login-password"
-                    type="password"
-                    placeholder="Enter password"
-                    autocomplete="current-password"
-                    required
-                >
+                <h1>
+                    Your money.<br>
+                    Your goals.<br>
+                    Your future.
+                </h1>
 
-                <button type="submit">Login</button>
+                <p>
+                    Manage personal finances, share expenses
+                    with friends and grow your business
+                    in one place.
+                </p>
 
-            </form>
+                <div class="auth-features">
 
-            <form id="register-form" class="hidden">
+                    <div>
+                        <i data-lucide="wallet"></i>
+                        Personal Finance
+                    </div>
 
-                <label for="register-username">Username</label>
-                <input
-                    id="register-username"
-                    type="text"
-                    minlength="3"
-                    maxlength="100"
-                    required
-                >
+                    <div>
+                        <i data-lucide="users"></i>
+                        Shared Finance
+                    </div>
 
-                <label for="register-email">Email</label>
-                <input
-                    id="register-email"
-                    type="email"
-                    maxlength="255"
-                    required
-                >
+                    <div>
+                        <i data-lucide="briefcase-business"></i>
+                        Business Finance
+                    </div>
 
-                <label for="register-password">Password</label>
-                <input
-                    id="register-password"
-                    type="password"
-                    minlength="8"
-                    maxlength="128"
-                    autocomplete="new-password"
-                    required
-                >
+                </div>
 
-                <button type="submit">Create account</button>
+            </div>
 
-            </form>
+            <p class="auth-copyright">
+                © SplitGo 2026
+            </p>
 
         </div>
 
-    </section>
+        <div class="auth-content">
 
-    <!-- Dashboard -->
+            <div class="auth-card">
 
-    <section id="dashboard" class="dashboard hidden">
+                <h1>Welcome to SplitGo</h1>
 
-        <div class="welcome">
-            <h1>Your Dashboard</h1>
-            <p>Manage groups, expenses and balances.</p>
-        </div>
+                <p class="subtitle">
+                    Take control of your financial life.
+                </p>
 
-        <div class="stats">
+                <div class="tabs">
 
-            <div class="stat-card">
-                <p>Total Groups</p>
-                <h2 id="total-groups">0</h2>
-            </div>
+                    <button id="login-tab"
+                            class="active"
+                            type="button">
+                        Login
+                    </button>
 
-            <div class="stat-card">
-                <p>Total Expenses</p>
-                <h2 id="total-expenses">0</h2>
-            </div>
+                    <button id="register-tab"
+                            type="button">
+                        Register
+                    </button>
 
-            <div class="stat-card">
-                <p>Total Amount</p>
-                <h2 id="total-amount">0 ₸</h2>
-            </div>
+                </div>
 
-        </div>
+                <!-- LOGIN -->
 
-        <div class="dashboard-grid">
+                <form id="login-form">
 
-            <!-- Groups -->
+                    <label for="login-username">
+                        Username
+                    </label>
 
-            <section class="card">
-
-                <h2>Create Group</h2>
-
-                <form id="group-form">
-
-                    <label for="group-name">Group Name</label>
                     <input
-                        id="group-name"
-                        placeholder="Summer Trip"
+                        id="login-username"
+                        type="text"
+                        placeholder="Enter username"
+                        autocomplete="username"
                         required
                     >
 
-                    <label for="group-members">Members</label>
+                    <label for="login-password">
+                        Password
+                    </label>
+
                     <input
-                        id="group-members"
-                        placeholder="Alex, John, Sarah"
+                        id="login-password"
+                        type="password"
+                        placeholder="Enter password"
+                        autocomplete="current-password"
                         required
                     >
 
-                    <small>Separate member names with commas.</small>
-
-                    <button type="submit">Create Group</button>
+                    <button type="submit">
+                        Sign In
+                    </button>
 
                 </form>
 
-            </section>
+                <!-- REGISTER -->
 
-            <section class="card">
+                <form id="register-form" class="hidden">
 
-                <h2>Your Groups</h2>
+                    <label for="register-username">
+                        Username
+                    </label>
 
-                <div id="groups-list"></div>
+                    <input
+                        id="register-username"
+                        type="text"
+                        placeholder="Choose a username"
+                        minlength="3"
+                        maxlength="100"
+                        autocomplete="username"
+                        required
+                    >
 
-            </section>
+                    <label for="register-email">
+                        Email
+                    </label>
+
+                    <input
+                        id="register-email"
+                        type="email"
+                        placeholder="Enter your email"
+                        maxlength="255"
+                        autocomplete="email"
+                        required
+                    >
+
+                    <label for="register-password">
+                        Password
+                    </label>
+
+                    <input
+                        id="register-password"
+                        type="password"
+                        placeholder="Create a password"
+                        minlength="8"
+                        maxlength="128"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <button type="submit">
+                        Create Account
+                    </button>
+
+                </form>
+
+            </div>
 
         </div>
 
-        <!-- Selected Group -->
+    </div>
 
-        <section id="group-details" class="hidden">
+</section>
 
-            <div class="card group-heading">
 
-                <div>
-                    <h2 id="selected-group-name"></h2>
-                    <p id="selected-group-members"></p>
+<!-- ==============================
+     APPLICATION
+================================ -->
+
+<section id="dashboard" class="app-layout hidden">
+
+    <!-- SIDEBAR -->
+
+    <aside id="sidebar" class="sidebar">
+
+        <div class="brand">
+
+            <i data-lucide="wallet"></i>
+
+            <span>SplitGo</span>
+
+            <small>2.0</small>
+
+        </div>
+
+        <nav class="navigation">
+
+            <p class="nav-label">OVERVIEW</p>
+
+            <button class="nav-item active"
+                    data-page="overview">
+
+                <i data-lucide="layout-dashboard"></i>
+                Dashboard
+
+            </button>
+
+            <p class="nav-label">PERSONAL FINANCE</p>
+
+            <button class="nav-item"
+                    data-page="transactions">
+
+                <i data-lucide="arrow-left-right"></i>
+                Transactions
+
+            </button>
+
+            <button class="nav-item"
+                    data-page="accounts">
+
+                <i data-lucide="wallet"></i>
+                Accounts
+
+            </button>
+
+            <button class="nav-item"
+                    data-page="budgets">
+
+                <i data-lucide="chart-pie"></i>
+                Budgets
+
+            </button>
+
+            <button class="nav-item"
+                    data-page="savings">
+
+                <i data-lucide="target"></i>
+                Savings Goals
+
+            </button>
+
+            <button class="nav-item"
+                    data-page="debts">
+
+                <i data-lucide="credit-card"></i>
+                Debts
+
+            </button>
+
+            <button class="nav-item"
+                    data-page="investments">
+
+                <i data-lucide="trending-up"></i>
+                Investments
+
+            </button>
+
+            <button class="nav-item"
+                    data-page="subscriptions">
+
+                <i data-lucide="repeat"></i>
+                Subscriptions
+
+            </button>
+
+            <p class="nav-label">SHARED FINANCE</p>
+
+            <button class="nav-item"
+                    data-page="groups">
+
+                <i data-lucide="users"></i>
+                My Groups
+
+            </button>
+
+            <button class="nav-item"
+                    data-page="travel">
+
+                <i data-lucide="plane"></i>
+                Travel Finance
+
+            </button>
+
+            <button class="nav-item"
+                    data-page="settlements">
+
+                <i data-lucide="handshake"></i>
+                Settle Up
+
+            </button>
+
+            <p class="nav-label">BUSINESS FINANCE</p>
+
+            <button class="nav-item"
+                    data-page="businesses">
+
+                <i data-lucide="briefcase-business"></i>
+                My Businesses
+
+            </button>
+
+            <button class="nav-item"
+                    data-page="partners">
+
+                <i data-lucide="contact"></i>
+                Partners
+
+            </button>
+
+            <button class="nav-item"
+                    data-page="profits">
+
+                <i data-lucide="chart-no-axes-combined"></i>
+                Profit Distribution
+
+            </button>
+
+            <p class="nav-label">SMART TOOLS</p>
+
+            <button class="nav-item"
+                    data-page="analytics">
+
+                <i data-lucide="chart-column"></i>
+                Analytics
+
+            </button>
+
+            <button class="nav-item"
+                    data-page="calculators">
+
+                <i data-lucide="calculator"></i>
+                Calculators
+
+            </button>
+
+            <button class="nav-item"
+                    data-page="assistant">
+
+                <i data-lucide="sparkles"></i>
+                AI Assistant
+
+            </button>
+
+            <button class="nav-item"
+                    data-page="scanner">
+
+                <i data-lucide="scan-line"></i>
+                Receipt Scanner
+
+            </button>
+
+            <p class="nav-label">ACCOUNT</p>
+
+            <button class="nav-item"
+                    data-page="profile">
+
+                <i data-lucide="user"></i>
+                Profile
+
+            </button>
+
+            <button class="nav-item"
+                    data-page="settings">
+
+                <i data-lucide="settings"></i>
+                Settings
+
+            </button>
+
+        </nav>
+
+        <div class="sidebar-footer">
+
+            <button id="logout-button"
+                    class="nav-item logout">
+
+                <i data-lucide="log-out"></i>
+                Logout
+
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button id="menu-toggle"
+                        class="icon-button"
+                        type="button"
+                        aria-label="Toggle navigation">
+
+                    <i data-lucide="menu"></i>
+
+                </button>
+
+                <h2 id="page-title">Dashboard</h2>
+
+            </div>
+
+            <div class="topbar-right">
+
+                <span id="current-date"></span>
+
+                <div id="user-menu"
+                     class="user-menu hidden">
+
+                    <div class="avatar">
+
+                        <i data-lucide="user"></i>
+
+                    </div>
+
+                    <div class="user-info">
+
+                        <strong id="username-display">
+                        </strong>
+
+                        <small>Personal Account</small>
+
+                    </div>
+
                 </div>
 
-                <button id="close-group" class="secondary">
-                    Close
+            </div>
+
+        </header>
+
+
+        <!-- ==============================
+             DASHBOARD PAGE
+        ================================ -->
+
+        <section id="page-overview" class="page">
+
+            <div class="welcome">
+
+                <div>
+
+                    <h1>
+                        Welcome back,
+                        <span id="welcome-username">
+                            User
+                        </span>!
+                    </h1>
+
+                    <p>
+                        Here's what's happening with your finances.
+                    </p>
+
+                </div>
+
+                <button class="primary-button"
+                        data-go="groups">
+
+                    <i data-lucide="plus"></i>
+                    Manage Groups
+
                 </button>
+
+            </div>
+
+
+            <!-- STATISTICS -->
+
+            <div class="stats">
+
+                <article class="stat-card">
+
+                    <div class="stat-top">
+
+                        <p>Total Balance</p>
+
+                        <div class="stat-icon purple">
+
+                            <i data-lucide="wallet"></i>
+
+                        </div>
+
+                    </div>
+
+                    <h2 id="total-balance">—</h2>
+
+                    <small>Personal accounts coming soon</small>
+
+                </article>
+
+
+                <article class="stat-card">
+
+                    <div class="stat-top">
+
+                        <p>Group Expenses</p>
+
+                        <div class="stat-icon red">
+
+                            <i data-lucide="arrow-up-right"></i>
+
+                        </div>
+
+                    </div>
+
+                    <h2 id="total-amount">0 ₸</h2>
+
+                    <small>Total recorded group spending</small>
+
+                </article>
+
+
+                <article class="stat-card">
+
+                    <div class="stat-top">
+
+                        <p>Transactions</p>
+
+                        <div class="stat-icon green">
+
+                            <i data-lucide="receipt"></i>
+
+                        </div>
+
+                    </div>
+
+                    <h2 id="total-expenses">0</h2>
+
+                    <small>Recorded group expenses</small>
+
+                </article>
+
+
+                <article class="stat-card">
+
+                    <div class="stat-top">
+
+                        <p>Active Groups</p>
+
+                        <div class="stat-icon blue">
+
+                            <i data-lucide="users"></i>
+
+                        </div>
+
+                    </div>
+
+                    <h2 id="total-groups">0</h2>
+
+                    <small>Your shared finance groups</small>
+
+                </article>
+
+            </div>
+
+
+            <!-- CHARTS -->
+
+            <div class="chart-grid">
+
+                <article class="card chart-card">
+
+                    <div class="card-header">
+
+                        <div>
+
+                            <h2>Spending Overview</h2>
+
+                            <p>Expenses by group</p>
+
+                        </div>
+
+                        <i data-lucide="chart-column"></i>
+
+                    </div>
+
+                    <div class="chart-container">
+
+                        <canvas id="spending-chart"></canvas>
+
+                    </div>
+
+                </article>
+
+
+                <article class="card chart-card">
+
+                    <div class="card-header">
+
+                        <div>
+
+                            <h2>Expense Distribution</h2>
+
+                            <p>Share of total group spending</p>
+
+                        </div>
+
+                        <i data-lucide="chart-pie"></i>
+
+                    </div>
+
+                    <div class="chart-container">
+
+                        <canvas id="distribution-chart"></canvas>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+
+            <!-- RECENT DATA -->
+
+            <div class="dashboard-grid">
+
+                <article class="card">
+
+                    <div class="card-header">
+
+                        <div>
+
+                            <h2>Recorded Transactions</h2>
+
+                            <p>Your shared expenses</p>
+
+                        </div>
+
+                        <button class="secondary"
+                                data-go="groups">
+
+                            View Groups
+
+                        </button>
+
+                    </div>
+
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <thead>
+
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Group</th>
+                                    <th>Amount</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="recent-transactions">
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </article>
+
+
+                <article class="card">
+
+                    <div class="card-header">
+
+                        <div>
+
+                            <h2>Active Groups</h2>
+
+                            <p>Your shared finances</p>
+
+                        </div>
+
+                    </div>
+
+                    <div id="dashboard-groups"></div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- ==============================
+             SHARED FINANCE — GROUPS
+        ================================ -->
+
+        <section id="page-groups" class="page hidden">
+
+            <div class="welcome">
+
+                <div>
+
+                    <h1>My Groups</h1>
+
+                    <p>
+                        Share expenses and manage group balances.
+                    </p>
+
+                </div>
 
             </div>
 
             <div class="dashboard-grid">
 
-                <!-- Add Expense -->
+                <article class="card">
 
-                <section class="card">
+                    <h2>Create Group</h2>
 
-                    <h2 id="expense-form-title">Add Expense</h2>
+                    <form id="group-form">
 
-                    <form id="expense-form">
+                        <label for="group-name">
+                            Group Name
+                        </label>
 
-                        <label for="expense-title">Title</label>
                         <input
-                            id="expense-title"
-                            placeholder="Dinner"
+                            id="group-name"
+                            placeholder="Summer Trip"
                             required
                         >
 
-                        <label for="expense-amount">Amount (KZT)</label>
+                        <label for="group-members">
+                            Members
+                        </label>
+
                         <input
-                            id="expense-amount"
-                            type="number"
-                            min="0.01"
-                            step="0.01"
+                            id="group-members"
+                            placeholder="Alex, John, Sarah"
                             required
                         >
 
-                        <label for="expense-payer">Paid By</label>
-                        <select id="expense-payer" required></select>
+                        <small>
+                            Separate member names with commas.
+                        </small>
 
-                        <button id="expense-submit" type="submit">
-                            Add Expense
-                        </button>
-
-                        <button
-                            id="cancel-edit"
-                            type="button"
-                            class="secondary hidden"
-                        >
-                            Cancel Edit
+                        <button type="submit">
+                            Create Group
                         </button>
 
                     </form>
 
-                </section>
+                </article>
 
-                <!-- Balances -->
 
-                <section class="card">
+                <article class="card">
 
-                    <h2>Balances</h2>
+                    <h2>Your Groups</h2>
 
-                    <div id="balances-list"></div>
+                    <div id="groups-list"></div>
 
-                </section>
+                </article>
 
             </div>
 
-            <!-- Expenses -->
 
-            <section class="card">
+            <!-- SELECTED GROUP -->
 
-                <h2>Group Expenses</h2>
+            <section id="group-details" class="hidden">
 
-                <div class="table-wrapper">
+                <div class="card group-heading">
 
-                    <table>
+                    <div>
 
-                        <thead>
-                            <tr>
-                                <th>Title</th>
-                                <th>Amount</th>
-                                <th>Paid By</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
+                        <h2 id="selected-group-name"></h2>
 
-                        <tbody id="expenses-list"></tbody>
+                        <p id="selected-group-members"></p>
 
-                    </table>
+                    </div>
+
+                    <button id="close-group"
+                            class="secondary">
+
+                        Close
+
+                    </button>
 
                 </div>
+
+
+                <div class="dashboard-grid">
+
+                    <article class="card">
+
+                        <h2 id="expense-form-title">
+                            Add Expense
+                        </h2>
+
+                        <form id="expense-form">
+
+                            <label for="expense-title">
+                                Title
+                            </label>
+
+                            <input
+                                id="expense-title"
+                                placeholder="Dinner"
+                                required
+                            >
+
+                            <label for="expense-amount">
+                                Amount (KZT)
+                            </label>
+
+                            <input
+                                id="expense-amount"
+                                type="number"
+                                min="0.01"
+                                step="0.01"
+                                required
+                            >
+
+                            <label for="expense-payer">
+                                Paid By
+                            </label>
+
+                            <select id="expense-payer"
+                                    required>
+                            </select>
+
+                            <button id="expense-submit"
+                                    type="submit">
+
+                                Add Expense
+
+                            </button>
+
+                            <button id="cancel-edit"
+                                    type="button"
+                                    class="secondary hidden">
+
+                                Cancel Edit
+
+                            </button>
+
+                        </form>
+
+                    </article>
+
+
+                    <article class="card">
+
+                        <h2>Balances</h2>
+
+                        <div id="balances-list"></div>
+
+                    </article>
+
+                </div>
+
+
+                <article class="card">
+
+                    <h2>Group Expenses</h2>
+
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <thead>
+
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Amount</th>
+                                    <th>Paid By</th>
+                                    <th>Actions</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="expenses-list"></tbody>
+
+                        </table>
+
+                    </div>
+
+                </article>
 
             </section>
 
         </section>
 
-    </section>
 
-</main>
+        <!-- ==============================
+             FUTURE MODULES
+        ================================ -->
 
-<footer>
-    SplitGo — Expense Sharing Application
-</footer>
+        <section id="page-module" class="page hidden">
+
+            <div class="welcome">
+
+                <div>
+
+                    <h1 id="module-title"></h1>
+
+                    <p id="module-description"></p>
+
+                </div>
+
+            </div>
+
+            <article class="card module-card">
+
+                <div class="module-icon">
+
+                    <i data-lucide="construction"></i>
+
+                </div>
+
+                <h2>Coming Soon</h2>
+
+                <p>
+                    This module is currently under development.
+                </p>
+
+                <button data-go="overview">
+
+                    Back to Dashboard
+
+                </button>
+
+            </article>
+
+        </section>
+
+
+        <footer>
+
+            SplitGo 2.0 — Smart Finance Management
+
+        </footer>
+
+    </main>
+
+</section>
 
 </body>
 </html>
