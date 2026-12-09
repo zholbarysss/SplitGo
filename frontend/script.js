@@ -10,10 +10,6 @@ let notificationTimer = null;
 const $ = (id) => document.getElementById(id);
 
 
-// ==============================
-// Notifications
-// ==============================
-
 function notify(message, isError = false) {
     const notification = $("notification");
 
@@ -30,9 +26,6 @@ function notify(message, isError = false) {
 }
 
 
-// ==============================
-// API Requests
-// ==============================
 
 async function apiRequest(
     endpoint,
@@ -881,10 +874,6 @@ function renderBalances(result) {
     });
 }
 
-
-// ==============================
-// Initialize Application
-// ==============================
 
 async function initialize() {
 
