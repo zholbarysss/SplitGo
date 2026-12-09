@@ -13,7 +13,10 @@ from routers import (
     categories,
     transactions,
     budgets,
-    savings
+    savings,
+    debts,
+    investments,
+    subscriptions
 )
 
 
@@ -47,6 +50,9 @@ app.include_router(categories.router)
 app.include_router(transactions.router)
 app.include_router(budgets.router)
 app.include_router(savings.router)
+app.include_router(debts.router)
+app.include_router(investments.router)
+app.include_router(subscriptions.router)
 
 
 @app.get("/")

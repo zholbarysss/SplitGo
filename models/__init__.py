@@ -10,3 +10,9 @@ from models.transaction import Transaction
 from models.budget import Budget
 from models.savings_goal import SavingsGoal
 from models.savings_contribution import SavingsContribution
+
+from models.debt import Debt
+from models.debt_payment import DebtPayment
+from models.investment import Investment
+from models.investment_transaction import InvestmentTransaction
+from models.subscription import Subscription
