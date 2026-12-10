@@ -11,7 +11,7 @@ from schemas.user_settings import Currency
 
 AssetType = Literal[
     "stock", "crypto", "etf",
-    "bond", "gold", "other"
+    "bond", "gold", "other", "deposit", "crowdfunding", "equity"
 ]
 
 
@@ -40,6 +40,8 @@ class InvestmentCreate(BaseModel):
         decimal_places=8
     )
 
+    annual_rate: Decimal = Field(default=0, ge=0, le=100, decimal_places=4)
+
     @field_validator("symbol")
     @classmethod
     def uppercase_symbol(cls, value):
@@ -66,7 +68,9 @@ class InvestmentUpdate(BaseModel):
         decimal_places=8
     )
 
-    @field_validator("name", "current_price")
+    annual_rate: Decimal | None = Field(default=None, ge=0, le=100, decimal_places=4)
+
+    @field_validator("name", "current_price", "annual_rate")
     @classmethod
     def reject_null(cls, value):
 

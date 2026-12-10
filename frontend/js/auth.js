@@ -41,10 +41,9 @@ export async function restoreSession() {
     try {
         return await API.get("/auth/me");
 
-    } catch {
-
-        removeToken();
-        return null;
+    } catch (error) {
+        if (!getToken()) return null;
+        throw error;
     }
 }
 

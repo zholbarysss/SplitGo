@@ -39,10 +39,8 @@ class DashboardSummary(BaseModel):
     account_count: int
     transaction_count: int
 
-    active_groups: int
     active_budgets: int
     active_savings_goals: int
-    active_trips: int
     active_businesses: int
 
     balances_by_currency: dict[str, Decimal]

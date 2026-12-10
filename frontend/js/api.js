@@ -43,10 +43,19 @@ export async function api(
         }
     }
 
-    const response = await fetch(
-        `${API_URL}${path}`,
-        options
-    );
+    let response;
+    const attempts = method === "GET" ? 2 : 1;
+    for (let i = 0; i < attempts; i++) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 20000);
+        try {
+            response = await fetch(`${API_URL}${path}`, {...options, signal: controller.signal});
+            if (![502, 503, 504].includes(response.status) || i === attempts - 1) break;
+        } catch (error) {
+            if (i === attempts - 1) throw new Error("Connection unavailable. Please retry.");
+        } finally { clearTimeout(timer); }
+        await new Promise(resolve => setTimeout(resolve, 400));
+    }
 
     if (!response.ok) {
 
@@ -65,7 +74,8 @@ export async function api(
 
         if (
             response.status === 401 &&
-            !path.startsWith("/auth/")
+            path !== "/auth/login" && path !== "/auth/register" &&
+            token && token === getToken()
         ) {
             removeToken();
 

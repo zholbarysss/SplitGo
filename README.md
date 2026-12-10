@@ -1,83 +1,33 @@
-# SplitGo — Expense Sharing Web Application
+# SplitGo 2.0
 
-SplitGo is a full-stack web application for managing shared
-expenses and calculating balances between group members.
+Personal and business finance management with FastAPI, PostgreSQL, SQLAlchemy and a JavaScript frontend.
 
-## Live Application
+Features: accounts, income and expenses, budgets, savings, debts, investments, subscriptions, business finance, currency, exports, Gemini assistant and receipt scanning.
 
-https://splitgo-826w.onrender.com/app/
-
-## API Documentation
-
-https://splitgo-826w.onrender.com/docs
-
-## Technologies
-
-- Frontend: HTML, CSS, JavaScript
-- Backend: Python, FastAPI
-- Database: PostgreSQL (Neon)
-- ORM: SQLAlchemy
-- Database migrations: Alembic
-- Validation: Pydantic
-- Authentication: JWT
-- Password hashing: Argon2
-- Deployment: Render
-- Version control: Git and GitHub
-
-## Features
-
-- User registration and login
-- JWT authentication
-- Ownership-based authorization
-- Create and delete groups
-- Add, edit and delete expenses
-- Automatic balance calculation
-- Interactive dashboard
-- Input validation and error handling
-- Cloud database integration
-
-## Local Installation
-
-Create a virtual environment:
+## Local setup
 
 ```bash
 python3 -m venv venv
 source venv/bin/activate
-```
-
-Install dependencies:
-
-```bash
 pip install -r requirements.txt
 ```
 
-Create a `.env` file with the following variables:
+Create a local `.env` (never commit it):
 
 ```env
 DATABASE_URL=your_postgresql_connection_string
 SECRET_KEY=your_secret_key
 ACCESS_TOKEN_EXPIRE_MINUTES=30
+GEMINI_API_KEY=your_gemini_key
+GEMINI_MODEL=gemini-3.1-flash-lite
 ```
-
-Apply database migrations:
 
 ```bash
 alembic upgrade head
+uvicorn main:app --reload --port 8006
 ```
 
-Run the application:
+Open http://localhost:8006/app/ or http://localhost:8006/docs.
+Receipt OCR requires Tesseract installed on the host. Gemini requests require a valid key and available model quota.
 
-```bash
-uvicorn main:app --reload
-```
-
-## Deployment
-
-The application is deployed on Render and uses
-Neon PostgreSQL as its cloud database.
-
-## Security
-
-Passwords are hashed using Argon2.
-Protected API endpoints require JWT authentication.
-Users can only access and manage their own resources.
+Legacy shared and travel database models and migration history are retained to preserve existing data and Alembic metadata. Their API routes are removed.

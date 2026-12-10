@@ -407,17 +407,19 @@ export async function renderDashboard(container, state) {
     const [
         accounts,
         transactions,
-        categories
+        categories,
+        goals
     ] = await Promise.all([
 
         API.get("/accounts/"),
 
         getAllTransactions(),
 
-        API.get("/categories/")
+        API.get("/categories/"),
+        API.get("/savings/?include_archived=true")
     ]);
 
-    if (state.currentPage !== "dashboard") return;
+    if (!["dashboard","dashboardStats"].includes(state.currentPage)) return;
 
     const currency = state.currency || "KZT";
 
@@ -454,8 +456,7 @@ export async function renderDashboard(container, state) {
         .filter(item => item.type === "expense")
         .reduce((sum, item) => sum + Number(item.amount), 0);
 
-    const goals = await API.get("/savings/?include_archived=true");
-    if(state.currentPage!=="dashboard")return;
+    if(!["dashboard","dashboardStats"].includes(state.currentPage))return;
     const goalIds=new Set(goals.map(g=>g.account_id));
     const savings=currencyAccounts.filter(a=>goalIds.has(a.id)).reduce((s,a)=>s+Number(a.balance),0);
 
@@ -483,10 +484,11 @@ export async function renderDashboard(container, state) {
                 </h1>
 
                 <p>
-                    ${now.toLocaleDateString(document.documentElement.lang, {
-                        month: "long",
-                        year: "numeric"
-                    })}
+                    ${`${L(
+                        ["January","February","March","April","May","June","July","August","September","October","November","December"][now.getMonth()],
+                        ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"][now.getMonth()],
+                        ["Қаңтар","Ақпан","Наурыз","Сәуір","Мамыр","Маусым","Шілде","Тамыз","Қыркүйек","Қазан","Қараша","Желтоқсан"][now.getMonth()]
+                    )} ${now.getFullYear()}`}
                     · ${currency}
                 </p>
 

@@ -1,3 +1,4 @@
+import {installFloatingAdd} from './floating-add.js';
 import { API } from "./api.js";
 
 import {
@@ -34,127 +35,56 @@ export const state = {
 };
 
 
-const navigation = [
+const sections = [
+ ['dashboard','layout-dashboard',['dashboard']],
+ ['budgetHub','wallet',['expenses','income','accounts','budgets','dashboardStats','transactions','categories','savings','subscriptions']],
+ ['debts','hand-coins',['debts']], ['investments','trending-up',['investments']],
 
-    {
-        title: "overview",
-        items: [
-            ["dashboard", "layout-dashboard"]
-        ]
-    },
-
-    {
-        title: "personal",
-        items: [
-            ["accounts", "wallet"],
-            ["transactions", "arrow-left-right"],
-            ["expenses", "arrow-up-right"],
-            ["income", "arrow-down-left"],
-            ["budgets", "chart-pie"],
-            ["savings", "target"],
-            ["debts", "hand-coins"],
-            ["investments", "trending-up"],
-            ["subscriptions", "repeat"]
-        ]
-    },
-
-    {
-        title: "shared",
-        items: [
-            ["groups", "users"],
-            ["travel", "plane"],
-            ["settlements", "banknote"]
-        ]
-    },
-
-    {
-        title: "business",
-        items: [
-            ["businesses", "briefcase-business"]
-        ]
-    },
-
-    {
-        title: "tools",
-        items: [
-            ["currency", "coins"],
-            ["ai", "sparkles"],
-            ["receipts", "scan-line"],
-            ["export", "download"]
-        ]
-    },
-
-    {
-        title: "settings",
-        items: [
-            ["settings", "settings"]
-        ]
-    }
+ ['businesses','briefcase-business',['businesses']], ['feed','newspaper',['feed','currency']],
+ ['profileHub','user',['settings','export','ai']]
 ];
-
-
+const hubs={budgetHub:'expenses',profileHub:'settings',dashboardStats:'dashboardStats'};
+const sectionFor=p=>sections.find(x=>x[2].includes(p)||x[0]===p);
+function tabs(page){const section=sectionFor(page);if(!section||section[2].length<2)return '';const button=(p,label,active)=>`<button class="btn ${active?'btn-primary':'btn-secondary'}" data-tab="${p}">${label}</button>`;if(section[0]==='budgetHub'){const plan=['budgets','savings','subscriptions'],expense=['expenses','transactions','categories'];const main=[['expenses',expense],['income',['income']],['accounts',['accounts']],['budgets',plan],['dashboardStats',['dashboardStats']]];const sub=plan.includes(page)?plan:expense.includes(page)?expense:[];return `<div class="hub-tabs">${main.map(([p,children])=>button(p,t(p==='budgets'?'planHub':p),children.includes(page))).join('')}</div>${sub.length?`<div class="hub-tabs">${sub.map(p=>button(p,t(p),p===page)).join('')}</div>`:''}`;}return `<div class="hub-tabs">${section[2].map(p=>button(p,t(p),p===page)).join('')}</div>`;}
 const modules = {
+    feed: "./feed.js",
     accounts: "./accounts.js",
     transactions: "./transactions.js?v=20261210g",
     expenses: "./transactions.js?v=20261210g",
     income: "./transactions.js?v=20261210g",
     budgets: "./budgets.js?v=20261210g",
     savings: "./savings.js",
-    debts: "./debts.js",
-    investments: "./investments.js",
+    categories: "./categories.js",
+    debts: "./debts.js?v=accordion1",
+    investments: "./investments.js?v=final3",
     subscriptions: "./subscriptions.js",
-    groups: "./groups.js",
-    travel: "./travel.js",
-    settlements: "./settlements.js",
     businesses: "./business.js",
     currency: "./currency.js",
-    ai: "./ai.js",
-    receipts: "./receipts.js",
+    ai: "./ai.js?v=final3",
     export: "./export.js",
     settings: "./settings.js"
 };
 
 
+let expanded = null;
+const localized = (en,ru,kk) => ({en,ru,kk}[document.documentElement.lang] || en);
+const filterMenus = {
+ debts: [['all','All','Все','Барлығы'],['loan','Loans','Кредиты','Кредиттер'],['installment','Installments','Рассрочки','Бөліп төлеу'],['borrowed','My debts','Мои долги','Менің қарыздарым'],['lent','Owed to me','Мои должники','Маған қарыздар']],
+ investments: [['all','All','Все','Барлығы'],['deposit','Deposits','Депозиты','Депозиттер'],['market','Stock market','Фондовый рынок','Қор нарығы']]
+};
 export function renderNavigation() {
-
-    $("#navigation").innerHTML =
-        navigation.map(section => `
-
-            <div class="nav-section">
-
-                <div class="nav-heading">
-                    ${t(section.title)}
-                </div>
-
-                ${section.items.map(([page, icon]) => `
-
-                    <button
-                        class="nav-item
-                        ${state.currentPage === page ? "active" : ""}"
-                        data-page="${page}"
-                    >
-                        <i data-lucide="${icon}"></i>
-
-                        <span>${t(page)}</span>
-                    </button>
-
-                `).join("")}
-
-            </div>
-
-        `).join("");
-
-    $$("[data-page]").forEach(button => {
-
-        button.onclick = () => {
-
-            navigate(button.dataset.page);
-        };
-    });
-
-    icons();
+ const nav = $("#navigation");
+ nav.innerHTML=sections.map(([page,icon,children])=>{
+ const expandable=children.length>1||!!filterMenus[page];
+ const open=expanded===page;
+ const active=sectionFor(state.currentPage)?.[0]===page;
+ const items=filterMenus[page]?.map(([key,...names])=>[page,localized(...names),key]) || (page==='budgetHub'?['expenses','income','accounts','budgets','dashboardStats']:children).map(p=>[p,t(p==='budgets'?'planHub':p),'']);
+ return `<div class="nav-group"><button class="nav-item ${active?'active':''}" data-section="${page}" ${expandable?`aria-expanded="${open}"`:''}><i data-lucide="${icon}"></i><span>${t(page)}</span>${expandable?`<i class="nav-chevron" data-lucide="${open?'chevron-down':'chevron-right'}"></i>`:''}</button>${expandable?`<div class="nav-submenu" ${open?'':'hidden'}>${items.map(([p,label,f])=>`<button class="nav-item nav-child ${state.currentPage===p&&(!f||f===(state.resourceFilter||'all'))?'active':''}" data-child="${p}" data-resource-filter="${f}">${escapeHTML(label)}</button>`).join('')}</div>`:''}</div>`;
+ }).join('');
+ nav.querySelectorAll('[data-section]').forEach(b=>b.onclick=()=>{const p=b.dataset.section;const section=sections.find(x=>x[0]===p);if(section[2].length>1||filterMenus[p]){expanded=expanded===p?null:p;renderNavigation();}else{expanded=null;navigate(p);}});
+ nav.querySelectorAll('[data-child]').forEach(b=>b.onclick=()=>navigate(b.dataset.child,b.dataset.resourceFilter||'all'));
+ icons();
 }
-
 
 export function applySettings(settings) {
 
@@ -209,12 +139,16 @@ export async function loadSettings() {
 
 
 let navigationVersion = 0;
+let stopFloatingAdd = null;
 
-export async function navigate(page) {
+export async function navigate(page, filter = "all") {
 
+    page = hubs[page] || page;
     const version = ++navigationVersion;
 
     state.currentPage = page;
+    state.resourceFilter = filter;
+    expanded = sectionFor(page)?.[0] || null;
 
     $("#page-title").textContent = t(page);
 
@@ -224,13 +158,22 @@ export async function navigate(page) {
 
     renderNavigation();
 
-    const content = $("#page-content");
+    const root = $("#page-content");
+    stopFloatingAdd?.();
+    $("#quick-add").hidden = page !== "dashboard";
+    $("#quick-add").classList.add("sg-fab");
+    $("#quick-add").setAttribute("aria-label", t("add"));
+    $("#quick-add").textContent = "+";
+    root.innerHTML = (page==='budgets'||page==='savings'||page==='subscriptions'||page==='expenses'||page==='transactions'||page==='categories' ? tabs(page).replace(/<div class="hub-tabs">.*?<\/div>/,'') : '') + '<div id="hub-content"></div>';
+    root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>navigate(b.dataset.tab));
+    const content = $("#hub-content");
 
     content.innerHTML = loading();
+    stopFloatingAdd = installFloatingAdd(root, page);
 
     try {
 
-        if (page === "dashboard") {
+        if (page === "dashboard" || page === "dashboardStats") {
 
             await renderDashboard(content, state);
 
@@ -287,7 +230,7 @@ export async function navigate(page) {
             </div>
         `;
 
-        $("#retry-page").onclick = () => navigate(page);
+        content.querySelector("#retry-page").onclick = () => navigate(page);
 
         icons();
     }
@@ -381,7 +324,7 @@ $("#theme-button").onclick = async () => {
 
         applySettings(updated);
 
-        await navigate(state.currentPage);
+        await navigate(state.currentPage, state.resourceFilter);
 
     } catch (error) {
 
@@ -396,11 +339,17 @@ async function init() {
 
     initAuth(showApplication);
 
-    const user = await restoreSession();
-
-    if (user) {
-
-        await showApplication(user);
+    try {
+        const user = await restoreSession();
+        if (user) await showApplication(user);
+    } catch (error) {
+        const box = $("#auth-error");
+        box.textContent = error.message + " ";
+        const retry = document.createElement("button");
+        retry.type = "button";
+        retry.textContent = "Retry / Повторить / Қайталау";
+        retry.onclick = () => window.location.reload();
+        box.append(retry);
     }
 }
 

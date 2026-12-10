@@ -7,9 +7,6 @@ import models
 
 from routers import (
     auth,
-    groups,
-    expenses,
-    balances,
     settings,
     accounts,
     categories,
@@ -19,9 +16,6 @@ from routers import (
     debts,
     investments,
     subscriptions,
-    travel,
-    smart_split,
-    settlements,
     businesses,
     business_analytics,
     currency,
@@ -35,7 +29,7 @@ from routers import (
 app = FastAPI(
     title="SplitGo API",
     description=(
-        "Personal Finance, Shared Finance "
+        "Personal Finance "
         "and Business Finance Management Platform"
     ),
     version="2.0.0"
@@ -56,12 +50,6 @@ app.include_router(debts.router)
 app.include_router(investments.router)
 app.include_router(subscriptions.router)
 
-app.include_router(groups.router)
-app.include_router(expenses.router)
-app.include_router(balances.router)
-app.include_router(travel.router)
-app.include_router(smart_split.router)
-app.include_router(settlements.router)
 
 app.include_router(businesses.router)
 app.include_router(business_analytics.router)

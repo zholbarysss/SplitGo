@@ -105,6 +105,9 @@ class TransactionCreate(BaseModel):
 
         else:
 
+            if self.category_id is None:
+                raise ValueError("Category is required for income and expenses")
+
             if self.destination_account_id is not None:
                 raise ValueError(
                     "Destination account is only allowed for transfers"

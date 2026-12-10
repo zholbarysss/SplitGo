@@ -8,10 +8,8 @@ from sqlalchemy import select, func
 from models.account import Account
 from models.transaction import Transaction
 from models.category import Category
-from models.group import Group
 from models.budget import Budget
 from models.savings_goal import SavingsGoal
-from models.trip import Trip
 from models.business import Business
 
 from services import (
@@ -196,9 +194,6 @@ def get_summary(db, user_id):
         ),
         "account_count": len(accounts),
         "transaction_count": len(transactions),
-        "active_groups": count_rows(
-            db, Group, Group.owner_id == user_id
-        ),
         "active_budgets": count_rows(
             db, Budget,
             Budget.user_id == user_id,
@@ -208,11 +203,6 @@ def get_summary(db, user_id):
             db, SavingsGoal,
             SavingsGoal.user_id == user_id,
             SavingsGoal.status == "active"
-        ),
-        "active_trips": count_rows(
-            db, Trip,
-            Trip.user_id == user_id,
-            Trip.status == "active"
         ),
         "active_businesses": count_rows(
             db, Business,

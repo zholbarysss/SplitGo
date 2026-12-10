@@ -142,6 +142,7 @@ def investment_to_dict(db, investment):
         "asset_type": investment.asset_type,
         "currency": investment.currency,
         "current_price": investment.current_price,
+        "annual_rate": investment.annual_rate,
         "created_at": investment.created_at,
         **statistics
     }

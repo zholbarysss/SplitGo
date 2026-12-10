@@ -10,7 +10,7 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 if not DATABASE_URL:
     raise RuntimeError("DATABASE_URL is not configured")
 
-engine = create_engine(DATABASE_URL)
+engine = create_engine(DATABASE_URL, pool_pre_ping=True, pool_recycle=300, pool_timeout=15, connect_args={"connect_timeout": 10} if DATABASE_URL.startswith("postgresql") else {})
 
 SessionLocal = sessionmaker(
     bind=engine,

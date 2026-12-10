@@ -11,7 +11,7 @@ from models.business_transaction import BusinessTransaction
 from models.business_distribution import BusinessDistribution
 from models.business_payout import BusinessPayout
 
-from services.smart_split_service import allocate_amount
+from services.allocation import allocate_amount
 
 
 ZERO = Decimal("0")
