@@ -1,11 +1,16 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from database import get_db
-from schemas.group import GroupCreate, GroupResponse
-from services import group_service
 from dependencies import get_current_user
 from models.user import User
+
+from schemas.group import (
+    GroupCreate,
+    GroupResponse
+)
+
+from services import group_service
 
 
 router = APIRouter(
@@ -17,36 +22,45 @@ router = APIRouter(
 @router.post(
     "/",
     response_model=GroupResponse,
-    status_code=status.HTTP_201_CREATED
+    status_code=201
 )
 def create_group(
     data: GroupCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    user: User = Depends(get_current_user)
 ):
+
     return group_service.create_group(
-        data, db, current_user.id
+        data, db, user.id
     )
 
 
-@router.get("/", response_model=list[GroupResponse])
+@router.get(
+    "/",
+    response_model=list[GroupResponse]
+)
 def get_groups(
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    user: User = Depends(get_current_user)
 ):
+
     return group_service.get_groups(
-        db, current_user.id
+        db, user.id
     )
 
 
-@router.get("/{group_id}", response_model=GroupResponse)
+@router.get(
+    "/{group_id}",
+    response_model=GroupResponse
+)
 def get_group(
     group_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    user: User = Depends(get_current_user)
 ):
+
     return group_service.get_group(
-        group_id, db, current_user.id
+        group_id, db, user.id
     )
 
 
@@ -54,8 +68,9 @@ def get_group(
 def delete_group(
     group_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    user: User = Depends(get_current_user)
 ):
+
     return group_service.delete_group(
-        group_id, db, current_user.id
+        group_id, db, user.id
     )
