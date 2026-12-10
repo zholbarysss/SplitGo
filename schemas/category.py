@@ -59,7 +59,9 @@ class CategoryUpdate(BaseModel):
         pattern=r"^#[0-9A-Fa-f]{6}$"
     )
 
-    @field_validator("name", "icon", "color")
+    is_active: bool | None = None
+
+    @field_validator("name", "icon", "color", "is_active")
     @classmethod
     def reject_null(cls, value):
 
@@ -82,5 +84,7 @@ class CategoryResponse(BaseModel):
     icon: str
 
     color: str
+
+    is_active: bool
 
     model_config = ConfigDict(from_attributes=True)

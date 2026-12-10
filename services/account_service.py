@@ -1,3 +1,4 @@
+from models.savings_goal import SavingsGoal
 from fastapi import HTTPException
 
 from sqlalchemy import select, or_
@@ -119,6 +120,8 @@ def delete_account(
         lock=True
     )
 
+    if db.scalar(select(SavingsGoal.id).where(SavingsGoal.account_id == account.id)) is not None:
+        raise HTTPException(400, "Account is linked to a savings goal")
     transaction_id = db.scalar(
         select(Transaction.id)
         .where(

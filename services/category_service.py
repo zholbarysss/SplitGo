@@ -94,6 +94,15 @@ def create_category(
     data: CategoryCreate
 ):
 
+    existing = db.scalar(select(Category).where(Category.user_id == user_id, Category.name == data.name, Category.type == data.type).with_for_update())
+    if existing is not None and not existing.is_active:
+        existing.is_active = True
+        existing.icon = data.icon
+        existing.color = data.color
+        db.commit()
+        db.refresh(existing)
+        return existing
+
     category = Category(
         user_id=user_id,
         **data.model_dump()
@@ -198,42 +207,5 @@ def delete_category(
     }
 
 
-def seed_default_categories(
-    db: Session,
-    user_id: int
-):
-
-    existing = get_categories(
-        db, user_id
-    )
-
-    existing_keys = {
-        (category.name, category.type)
-        for category in existing
-    }
-
-    for name, category_type, icon, color in DEFAULT_CATEGORIES:
-
-        if (name, category_type) not in existing_keys:
-
-            db.add(
-                Category(
-                    user_id=user_id,
-                    name=name,
-                    type=category_type,
-                    icon=icon,
-                    color=color
-                )
-            )
-
-    try:
-
-        db.commit()
-
-    except IntegrityError:
-
-        db.rollback()
-
-    return get_categories(
-        db, user_id
-    )
+def seed_default_categories(db: Session, user_id: int):
+    raise HTTPException(status_code=410, detail="Create your own categories instead")

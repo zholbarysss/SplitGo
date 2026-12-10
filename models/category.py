@@ -1,4 +1,6 @@
 from sqlalchemy import (
+    Boolean,
+    true,
     Integer,
     String,
     ForeignKey,
@@ -63,3 +65,5 @@ class Category(Base):
         default="#6333f5",
         nullable=False
     )
+
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=true())

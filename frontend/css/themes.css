@@ -1,0 +1,26 @@
+html[data-theme="dark"] {
+    --background: #101018;
+    --surface: #1c1c29;
+    --text: #f3f3fa;
+    --muted: #9696ad;
+    --border: #303043;
+
+    --shadow: 0 5px 24px rgba(0, 0, 0, 0.2);
+}
+
+html[data-theme="dark"] .sidebar {
+    background: linear-gradient(
+        180deg,
+        #39218a,
+        #201343
+    );
+}
+
+html[data-theme="dark"] .stat-icon {
+    background: rgba(135, 100, 255, 0.15);
+}
+
+html[data-theme="dark"] .badge {
+    background: rgba(135, 100, 255, 0.15);
+    color: #b7a0ff;
+}

@@ -160,3 +160,17 @@ def delete_contribution(
         goal_id,
         contribution_id
     )
+from pydantic import BaseModel, Field
+from decimal import Decimal
+from typing import Literal
+
+class SavingsOperation(BaseModel):
+    type: Literal['deposit','withdrawal','spend']
+    amount: Decimal = Field(gt=0, max_digits=18, decimal_places=2)
+    account_id: int | None = None
+    category_id: int | None = None
+    note: str | None = Field(default=None, max_length=200)
+
+@router.post('/{goal_id}/operations')
+def operate(goal_id: int, data: SavingsOperation, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    return savings_service.operate(db, current_user.id, goal_id, data)

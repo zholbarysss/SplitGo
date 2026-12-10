@@ -7,6 +7,10 @@ from sqlalchemy import select, func, case
 from sqlalchemy.orm import Session
 
 from models.savings_goal import SavingsGoal
+from models.account import Account
+from models.transaction import Transaction
+from schemas.transaction import TransactionCreate
+from services.transaction_service import create_transaction
 from models.savings_contribution import SavingsContribution
 
 from schemas.savings_goal import (
@@ -51,6 +55,9 @@ def calculate_saved(
     goal_id: int
 ):
 
+    goal = db.get(SavingsGoal, goal_id)
+    if goal.account_id is not None:
+        return db.get(Account, goal.account_id).balance
     statement = select(
         func.coalesce(
             func.sum(
@@ -95,6 +102,7 @@ def goal_to_dict(
         db, goal.id
     )
 
+    update_goal_status(goal, saved)
     remaining = max(
         goal.target_amount - saved,
         Decimal("0.00")
@@ -117,6 +125,7 @@ def goal_to_dict(
 
     return {
         "id": goal.id,
+        "account_id": goal.account_id,
         "user_id": goal.user_id,
         "name": goal.name,
         "description": goal.description,
@@ -145,6 +154,10 @@ def create_goal(
         **data.model_dump()
     )
 
+    account = Account(user_id=user_id, name=data.name, bank="other", account_type="deposit", currency=data.currency, initial_balance=Decimal(0), balance=Decimal(0), color=data.color, icon=data.icon)
+    db.add(account)
+    db.flush()
+    goal.account_id = account.id
     db.add(goal)
     db.commit()
     db.refresh(goal)
@@ -263,6 +276,10 @@ def delete_goal(
             "archived": True
         }
 
+    if goal.account_id is not None:
+        goal.status = "archived"
+        db.commit()
+        return {"archived": True}
     db.delete(goal)
     db.commit()
 
@@ -272,171 +289,25 @@ def delete_goal(
     }
 
 
-def create_contribution(
-    db: Session,
-    user_id: int,
-    goal_id: int,
-    data: SavingsContributionCreate
-):
+def create_contribution(*args, **kwargs):
+    raise HTTPException(400, "Use savings operations instead")
 
-    try:
+def delete_contribution(*args, **kwargs):
+    raise HTTPException(400, "Legacy history is read-only")
 
-        goal = get_goal(
-            db, user_id, goal_id, lock=True
-        )
+def get_contributions(db, user_id, goal_id):
+    goal = get_goal(db, user_id, goal_id)
+    return list(db.scalars(select(SavingsContribution).where(SavingsContribution.goal_id == goal.id)).all())
 
-        if goal.status == "archived":
-
-            raise HTTPException(
-                status_code=400,
-                detail="Savings goal is archived"
-            )
-
-        saved = calculate_saved(
-            db, goal.id
-        )
-
-        if data.type == "deposit":
-
-            new_saved = saved + data.amount
-
-        else:
-
-            if data.amount > saved:
-
-                raise HTTPException(
-                    status_code=400,
-                    detail="Insufficient savings balance"
-                )
-
-            new_saved = saved - data.amount
-
-        if new_saved > MAX_AMOUNT:
-
-            raise HTTPException(
-                status_code=400,
-                detail="Savings balance exceeds supported range"
-            )
-
-        contribution = SavingsContribution(
-            goal_id=goal.id,
-            **data.model_dump()
-        )
-
-        db.add(contribution)
-
-        update_goal_status(
-            goal, new_saved
-        )
-
-        db.commit()
-        db.refresh(contribution)
-
-        return contribution
-
-    except Exception:
-
-        db.rollback()
-        raise
-
-
-def get_contributions(
-    db: Session,
-    user_id: int,
-    goal_id: int
-):
-
-    goal = get_goal(
-        db, user_id, goal_id
-    )
-
-    statement = select(
-        SavingsContribution
-    ).where(
-        SavingsContribution.goal_id == goal.id
-    ).order_by(
-        SavingsContribution.contribution_date.desc(),
-        SavingsContribution.id.desc()
-    )
-
-    return list(
-        db.scalars(statement).all()
-    )
-
-
-def delete_contribution(
-    db: Session,
-    user_id: int,
-    goal_id: int,
-    contribution_id: int
-):
-
-    try:
-
-        goal = get_goal(
-            db, user_id, goal_id, lock=True
-        )
-
-        if goal.status == "archived":
-
-            raise HTTPException(
-                status_code=400,
-                detail="Savings goal is archived"
-            )
-
-        contribution = db.scalar(
-            select(SavingsContribution).where(
-                SavingsContribution.id == contribution_id,
-                SavingsContribution.goal_id == goal.id
-            )
-        )
-
-        if contribution is None:
-
-            raise HTTPException(
-                status_code=404,
-                detail="Contribution not found"
-            )
-
-        saved = calculate_saved(
-            db, goal.id
-        )
-
-        if contribution.type == "deposit":
-
-            new_saved = saved - contribution.amount
-
-        else:
-
-            new_saved = saved + contribution.amount
-
-        if new_saved < 0:
-
-            raise HTTPException(
-                status_code=400,
-                detail="Cannot delete contribution because savings would become negative"
-            )
-
-        if new_saved > MAX_AMOUNT:
-
-            raise HTTPException(
-                status_code=400,
-                detail="Savings balance exceeds supported range"
-            )
-
-        db.delete(contribution)
-
-        update_goal_status(
-            goal, new_saved
-        )
-
-        db.commit()
-
-        return {
-            "message": "Contribution deleted successfully"
-        }
-
-    except Exception:
-
-        db.rollback()
-        raise
+def operate(db, user_id, goal_id, data):
+    goal = get_goal(db, user_id, goal_id, lock=True)
+    if goal.status == "archived" or goal.account_id is None:
+        raise HTTPException(400, "Goal is archived or legacy")
+    other = data.account_id
+    if data.type != "spend":
+        account = db.scalar(select(Account).where(Account.id == other, Account.user_id == user_id))
+        if account is None or account.currency != goal.currency or other == goal.account_id:
+            raise HTTPException(400, "Choose another account in the same currency")
+    source = other if data.type == "deposit" else goal.account_id
+    dest = goal.account_id if data.type == "deposit" else other
+    return create_transaction(db, user_id, TransactionCreate(account_id=source, destination_account_id=dest if data.type != "spend" else None, destination_amount=data.amount if data.type != "spend" else None, type="expense" if data.type == "spend" else "transfer", amount=data.amount, title=data.note or goal.name, category_id=data.category_id if data.type == "spend" else None))

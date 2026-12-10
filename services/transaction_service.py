@@ -196,6 +196,8 @@ def apply_balance_effect(
 def validate_balances(accounts):
 
     for account in accounts.values():
+        if account.account_type == "deposit" and account.balance < 0:
+            raise HTTPException(400, "Insufficient deposit balance")
 
         if abs(account.balance) > MAX_BALANCE:
 
@@ -231,6 +233,8 @@ def create_transaction(
             )
         )
 
+        if data.type == "transfer" and account.balance < data.amount:
+            raise HTTPException(400, "Insufficient account balance")
         transaction = Transaction(
             user_id=user_id,
             **data.model_dump(),

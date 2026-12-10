@@ -1,0 +1,329 @@
+:root {
+    --primary: #6333f5;
+    --background: #eeedf8;
+    --surface: #ffffff;
+    --text: #17152b;
+    --muted: #85849a;
+    --border: #e8e7ef;
+
+    --success: #059669;
+    --danger: #e11d48;
+    --warning: #f59e0b;
+
+    --sidebar-width: 260px;
+    --radius: 20px;
+    --shadow: 0 5px 24px rgba(30, 20, 70, 0.05);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    font-family: "Inter", sans-serif;
+    background: var(--background);
+    color: var(--text);
+    font-size: 14px;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+h1 {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+h2 {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+h3 {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.positive {
+    color: var(--success);
+}
+
+.negative {
+    color: var(--danger);
+}
+
+.full-width {
+    width: 100%;
+}
+
+.app-layout {
+    min-height: 100vh;
+}
+
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+
+    width: var(--sidebar-width);
+
+    background: linear-gradient(
+        180deg,
+        var(--primary),
+        #4520ba
+    );
+
+    color: white;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 26px 18px;
+
+    overflow-y: auto;
+    z-index: 100;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    font-size: 27px;
+    font-weight: 800;
+
+    letter-spacing: -1px;
+}
+
+.sidebar .brand {
+    padding: 0 12px 30px;
+}
+
+.brand svg {
+    width: 30px;
+    height: 30px;
+}
+
+.nav-section {
+    margin-bottom: 24px;
+}
+
+.nav-heading {
+    padding: 10px 12px;
+
+    color: rgba(255, 255, 255, 0.55);
+
+    font-size: 10px;
+    font-weight: 700;
+
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    padding: 11px 12px;
+
+    border: none;
+    border-radius: 11px;
+
+    background: transparent;
+    color: rgba(255, 255, 255, 0.82);
+
+    text-align: left;
+
+    margin-bottom: 3px;
+    transition: 0.2s;
+}
+
+.nav-item svg {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+}
+
+.nav-item:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: white;
+}
+
+.nav-item.active {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    font-weight: 600;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+}
+
+.sidebar-footer small {
+    display: block;
+    padding: 15px;
+    opacity: 0.6;
+}
+
+.workspace {
+    margin-left: var(--sidebar-width);
+    min-height: 100vh;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 20px 30px;
+
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.topbar-left,
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.page-content {
+    padding: 30px;
+    max-width: 1800px;
+    margin: auto;
+}
+
+.page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.page-heading p {
+    margin-top: 7px;
+    color: var(--muted);
+}
+
+#menu-button {
+    display: none;
+}
+
+/* Authentication */
+
+.auth-screen {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+}
+
+.auth-brand {
+    background: linear-gradient(
+        145deg,
+        #7549ff,
+        #4821c8
+    );
+
+    color: white;
+    padding: 60px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.auth-description h1 {
+    font-size: clamp(36px, 4vw, 56px);
+    max-width: 600px;
+    margin: 25px 0;
+    line-height: 1.15;
+}
+
+.auth-description p {
+    line-height: 1.8;
+    opacity: 0.85;
+    max-width: 480px;
+    margin-bottom: 35px;
+}
+
+.auth-feature {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 20px 0;
+}
+
+.auth-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--surface);
+    padding: 40px;
+}
+
+.auth-form-container {
+    width: 100%;
+    max-width: 420px;
+}
+
+.auth-form-container h2 {
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.auth-form-container .muted {
+    margin-bottom: 30px;
+}
+
+.auth-form-container label {
+    display: block;
+    margin: 20px 0 8px;
+    font-weight: 600;
+}
+
+.auth-form-container .btn {
+    margin-top: 25px;
+}
+
+.auth-switch {
+    text-align: center;
+    margin-top: 25px;
+}
+
+.auth-footer {
+    opacity: 0.6;
+}

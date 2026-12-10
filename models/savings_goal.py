@@ -44,6 +44,8 @@ class SavingsGoal(Base):
         index=True
     )
 
+    account_id: Mapped[int | None] = mapped_column(ForeignKey("accounts.id", ondelete="RESTRICT"), unique=True, nullable=True)
+
     name: Mapped[str] = mapped_column(
         String(100),
         nullable=False

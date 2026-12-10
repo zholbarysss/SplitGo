@@ -127,6 +127,8 @@ class SavingsGoalResponse(SavingsGoalCreate):
 
     user_id: int
 
+    account_id: int | None = None
+
     saved_amount: Decimal
 
     remaining_amount: Decimal
